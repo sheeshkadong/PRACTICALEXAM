@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "378826391481",
+    "project_id": "practicalexam-a3a93",
+    "storage_bucket": "practicalexam-a3a93.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:378826391481:android:122f7b75bb72bae9610068",
+        "android_client_info": {
+          "package_name": "com.example.practicalexam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCyNQd0hnv5FIuxy8ByS9l4NXsgcTNJRP8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
