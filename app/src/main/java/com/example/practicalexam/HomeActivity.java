@@ -40,16 +40,14 @@ public class HomeActivity extends AppCompatActivity {
         Button logoutButton = findViewById(R.id.logoutButton);
 
         savedButton.setOnClickListener(v ->
-                Toast.makeText(this, "Your saved resources are listed below.",
-                        Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, BookmarksActivity.class)));
 
         starredButton.setOnClickListener(v ->
-                Toast.makeText(this, "Starred resources feature coming next.",
-                        Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, StarredActivity.class)));
 
         profileButton.setOnClickListener(v ->
-                Toast.makeText(this, "Profile screen coming next.",
-                        Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, ProfileActivity.class)));
+
 
         logoutButton.setOnClickListener(v -> {
             auth.signOut();
