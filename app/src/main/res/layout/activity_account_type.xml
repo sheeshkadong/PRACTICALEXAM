@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/paper_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="24dp">
+
+        <!-- App Title -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="MY ARCHIVA 💡"
+                android:textColor="#E99535"
+                android:textSize="34sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12"
+                android:fontFamily="sans" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Save anything. Find everything."
+                android:textColor="#51483F"
+                android:textSize="14sp"
+                android:letterSpacing="0.04"
+                android:layout_marginTop="8dp" />
+
+        </LinearLayout>
+
+        <!-- Student Card -->
+        <LinearLayout
+            android:id="@+id/cardStudent"
+            android:layout_width="match_parent"
+            android:layout_height="175dp"
+            android:layout_marginBottom="22dp"
+            android:background="@drawable/student_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:elevation="4dp">
+
+            <ImageView
+                android:layout_width="65dp"
+                android:layout_height="65dp"
+                android:src="@android:drawable/ic_menu_myplaces"
+                android:tint="#343434"
+                android:contentDescription="Student account" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="STUDENT"
+                android:textColor="#796B3D"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12"
+                android:layout_marginTop="12dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Access your personal archive"
+                android:textColor="#776C59"
+                android:textSize="12sp"
+                android:layout_marginTop="5dp" />
+
+        </LinearLayout>
+
+        <!-- Admin Card -->
+        <LinearLayout
+            android:id="@+id/cardAdmin"
+            android:layout_width="match_parent"
+            android:layout_height="175dp"
+            android:layout_marginBottom="30dp"
+            android:background="@drawable/admin_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:elevation="4dp">
+
+            <ImageView
+                android:layout_width="65dp"
+                android:layout_height="65dp"
+                android:src="@android:drawable/ic_secure"
+                android:tint="#171717"
+                android:contentDescription="Admin account" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ADMIN"
+                android:textColor="#6C9CB8"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12"
+                android:layout_marginTop="12dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Manage the archive"
+                android:textColor="#667D8B"
+                android:textSize="12sp"
+                android:layout_marginTop="5dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>
