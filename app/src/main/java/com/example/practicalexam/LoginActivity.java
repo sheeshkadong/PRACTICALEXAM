@@ -1,4 +1,3 @@
-
 package com.example.practicalexam;
 
 import android.content.Intent;
@@ -11,7 +10,11 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -33,6 +36,9 @@ public class LoginActivity extends AppCompatActivity {
         db = FirebaseFirestore.getInstance();
 
         selectedRole = getIntent().getStringExtra("ACCOUNT_ROLE");
+        if (selectedRole == null) {
+            selectedRole = "student";
+        }
 
         emailInput = findViewById(R.id.loginEmail);
         passwordInput = findViewById(R.id.loginPassword);
@@ -42,7 +48,7 @@ public class LoginActivity extends AppCompatActivity {
         loginButton.setOnClickListener(v -> loginUser());
 
         registerText.setOnClickListener(v -> {
-            if ("admin".equals(selectedRole)) {
+            if ("admin".equalsIgnoreCase(selectedRole)) {
                 Toast.makeText(this,
                         "Admin accounts are assigned by the administrator.",
                         Toast.LENGTH_SHORT).show();
@@ -67,6 +73,10 @@ public class LoginActivity extends AppCompatActivity {
 
         auth.signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener(result -> {
+                    if (auth.getCurrentUser() == null) {
+                        loginButton.setEnabled(true);
+                        return;
+                    }
                     String uid = auth.getCurrentUser().getUid();
 
                     db.collection("users").document(uid)
@@ -74,48 +84,44 @@ public class LoginActivity extends AppCompatActivity {
                             .addOnSuccessListener(document -> {
                                 loginButton.setEnabled(true);
 
+                                // If user document does not exist in Firestore yet, auto-create it
                                 if (!document.exists()) {
-                                    auth.signOut();
-                                    Toast.makeText(this,
-                                            "User profile not found.",
-                                            Toast.LENGTH_SHORT).show();
+                                    Map<String, Object> defaultUser = new HashMap<>();
+                                    defaultUser.put("email", email);
+                                    defaultUser.put("role", selectedRole);
+                                    defaultUser.put("name", email.contains("@") ? email.split("@")[0] : "User");
+                                    defaultUser.put("createdAt", FieldValue.serverTimestamp());
+
+                                    db.collection("users").document(uid).set(defaultUser)
+                                            .addOnSuccessListener(unused -> navigateToDashboardOrHome(selectedRole))
+                                            .addOnFailureListener(e -> {
+                                                auth.signOut();
+                                                Toast.makeText(this,
+                                                        "Could not create user profile: " + e.getMessage(),
+                                                        Toast.LENGTH_LONG).show();
+                                            });
                                     return;
                                 }
 
-                                String actualRole =
-                                        document.getString("role");
+                                String actualRole = document.getString("role");
 
+                                // Case-insensitive and trimmed role check
                                 if (actualRole == null ||
-                                        !actualRole.equals(selectedRole)) {
+                                        !actualRole.trim().equalsIgnoreCase(selectedRole)) {
                                     auth.signOut();
                                     Toast.makeText(this,
-                                            "Incorrect account type.",
-                                            Toast.LENGTH_SHORT).show();
+                                            "Incorrect account type selected.",
+                                            Toast.LENGTH_LONG).show();
                                     return;
                                 }
 
-                                Intent intent;
-
-                                if ("admin".equals(actualRole)) {
-                                    intent = new Intent(this,
-                                            DashboardActivity.class);
-                                } else {
-                                    intent = new Intent(this,
-                                            HomeActivity.class);
-                                }
-
-                                intent.setFlags(
-                                        Intent.FLAG_ACTIVITY_NEW_TASK |
-                                                Intent.FLAG_ACTIVITY_CLEAR_TASK);
-
-                                startActivity(intent);
-                                finish();
+                                navigateToDashboardOrHome(actualRole);
                             })
                             .addOnFailureListener(e -> {
                                 loginButton.setEnabled(true);
                                 Toast.makeText(this,
-                                        "Unable to retrieve user profile.",
-                                        Toast.LENGTH_SHORT).show();
+                                        "Unable to retrieve user profile: " + e.getMessage(),
+                                        Toast.LENGTH_LONG).show();
                             });
                 })
                 .addOnFailureListener(e -> {
@@ -124,5 +130,22 @@ public class LoginActivity extends AppCompatActivity {
                             "Login failed: " + e.getMessage(),
                             Toast.LENGTH_LONG).show();
                 });
+    }
+
+    private void navigateToDashboardOrHome(String role) {
+        Intent intent;
+
+        if ("admin".equalsIgnoreCase(role)) {
+            intent = new Intent(this, DashboardActivity.class);
+        } else {
+            intent = new Intent(this, HomeActivity.class);
+        }
+
+        intent.setFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+        startActivity(intent);
+        finish();
     }
 }
