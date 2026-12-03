@@ -1,8 +1,10 @@
+
 package com.example.practicalexam;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Gravity;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -13,94 +15,113 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 public class LoginActivity extends AppCompatActivity {
 
-    private FirebaseAuth mAuth;
+    private FirebaseAuth auth;
     private FirebaseFirestore db;
+
+    private EditText emailInput, passwordInput;
+    private Button loginButton;
+    private TextView registerText;
+
     private String selectedRole;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_login);
 
-        mAuth = FirebaseAuth.getInstance();
+        auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
         selectedRole = getIntent().getStringExtra("ACCOUNT_ROLE");
 
-        if (selectedRole == null) {
-            selectedRole = "student";
-        }
+        emailInput = findViewById(R.id.loginEmail);
+        passwordInput = findViewById(R.id.loginPassword);
+        loginButton = findViewById(R.id.loginButton);
+        registerText = findViewById(R.id.goToRegister);
 
-        TextView textView = new TextView(this);
-        textView.setText("Login Screen\nRole: " + selectedRole.toUpperCase());
-        textView.setTextSize(24f);
-        textView.setGravity(Gravity.CENTER);
+        loginButton.setOnClickListener(v -> loginUser());
 
-        setContentView(textView);
-
-        verifyUserRole();
+        registerText.setOnClickListener(v -> {
+            if ("admin".equals(selectedRole)) {
+                Toast.makeText(this,
+                        "Admin accounts are assigned by the administrator.",
+                        Toast.LENGTH_SHORT).show();
+            } else {
+                startActivity(new Intent(this,
+                        StudentRegisterActivity.class));
+            }
+        });
     }
 
-    private void verifyUserRole() {
-        if (mAuth.getCurrentUser() == null) {
+    private void loginUser() {
+        String email = emailInput.getText().toString().trim();
+        String password = passwordInput.getText().toString().trim();
+
+        if (email.isEmpty() || password.isEmpty()) {
+            Toast.makeText(this, "Please fill in all fields.",
+                    Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String uid = mAuth.getCurrentUser().getUid();
+        loginButton.setEnabled(false);
 
-        db.collection("users")
-                .document(uid)
-                .get()
-                .addOnSuccessListener(document -> {
-                    if (!document.exists()) {
-                        mAuth.signOut();
-                        Toast.makeText(this,
-                                "Account profile not found.",
-                                Toast.LENGTH_LONG).show();
-                        return;
-                    }
+        auth.signInWithEmailAndPassword(email, password)
+                .addOnSuccessListener(result -> {
+                    String uid = auth.getCurrentUser().getUid();
 
-                    String actualRole = document.getString("role");
+                    db.collection("users").document(uid)
+                            .get()
+                            .addOnSuccessListener(document -> {
+                                loginButton.setEnabled(true);
 
-                    if (actualRole == null ||
-                            !actualRole.equals(selectedRole)) {
+                                if (!document.exists()) {
+                                    auth.signOut();
+                                    Toast.makeText(this,
+                                            "User profile not found.",
+                                            Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
 
-                        mAuth.signOut();
+                                String actualRole =
+                                        document.getString("role");
 
-                        Toast.makeText(this,
-                                "Incorrect account type selected.",
-                                Toast.LENGTH_LONG).show();
+                                if (actualRole == null ||
+                                        !actualRole.equals(selectedRole)) {
+                                    auth.signOut();
+                                    Toast.makeText(this,
+                                            "Incorrect account type.",
+                                            Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
 
-                        return;
-                    }
+                                Intent intent;
 
-                    Intent intent;
+                                if ("admin".equals(actualRole)) {
+                                    intent = new Intent(this,
+                                            DashboardActivity.class);
+                                } else {
+                                    intent = new Intent(this,
+                                            HomeActivity.class);
+                                }
 
-                    if (actualRole.equals("admin")) {
-                        intent = new Intent(
-                                LoginActivity.this,
-                                DashboardActivity.class
-                        );
-                    } else {
-                        intent = new Intent(
-                                LoginActivity.this,
-                                HomeActivity.class
-                        );
-                    }
+                                intent.setFlags(
+                                        Intent.FLAG_ACTIVITY_NEW_TASK |
+                                                Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
-                    intent.setFlags(
-                            Intent.FLAG_ACTIVITY_NEW_TASK |
-                                    Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    );
-
-                    startActivity(intent);
-                    finish();
-
+                                startActivity(intent);
+                                finish();
+                            })
+                            .addOnFailureListener(e -> {
+                                loginButton.setEnabled(true);
+                                Toast.makeText(this,
+                                        "Unable to retrieve user profile.",
+                                        Toast.LENGTH_SHORT).show();
+                            });
                 })
                 .addOnFailureListener(e -> {
-                    mAuth.signOut();
-
+                    loginButton.setEnabled(true);
                     Toast.makeText(this,
-                            "Unable to verify account: " + e.getMessage(),
+                            "Login failed: " + e.getMessage(),
                             Toast.LENGTH_LONG).show();
                 });
     }

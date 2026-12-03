@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/paper_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="MY ARCHIVA"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:textColor="#D97732"/>
+
+        <TextView
+            android:id="@+id/welcomeText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Welcome!"
+            android:textSize="23sp"
+            android:textStyle="bold"
+            android:textColor="#493A2D"
+            android:layout_marginTop="25dp"/>
+
+        <EditText
+            android:id="@+id/searchResources"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Search your resources..."
+            android:padding="12dp"
+            android:background="@drawable/student_card"
+            android:layout_marginTop="20dp"/>
+
+        <Button
+            android:id="@+id/allBookmarksButton"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:text="MY SAVED RESOURCES"
+            android:backgroundTint="#E8B94F"
+            android:textColor="#493A2D"
+            android:layout_marginTop="20dp"/>
+
+        <Button
+            android:id="@+id/starredButton"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:text="STARRED RESOURCES"
+            android:backgroundTint="#E8B94F"
+            android:textColor="#493A2D"
+            android:layout_marginTop="10dp"/>
+
+        <Button
+            android:id="@+id/profileButton"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:text="MY PROFILE"
+            android:backgroundTint="#D97732"
+            android:textColor="#FFFFFF"
+            android:layout_marginTop="10dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Your Resources"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#493A2D"
+            android:layout_marginTop="30dp"/>
+
+        <LinearLayout
+            android:id="@+id/resourceContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="12dp"/>
+
+        <Button
+            android:id="@+id/logoutButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="LOG OUT"
+            android:backgroundTint="#795B43"
+            android:textColor="#FFFFFF"
+            android:layout_marginTop="25dp"/>
+
+    </LinearLayout>
+</ScrollView>
